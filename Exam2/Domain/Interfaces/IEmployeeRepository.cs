@@ -1,0 +1,13 @@
+using Domain.Models;
+
+namespace Domain.Interfaces;
+
+public interface IEmployeeRepository
+{
+    Task<bool> AddEmployee(Employee employee);
+    Task<bool> UpdateEmployee(int id,Employee employee);
+    Task<bool> DeleteEmployee(int id);
+    Task<Employee> GetEmployee(int id);
+    Task<List<Employee>> GetEmployees();
+    Task<bool> EmployeePatch(int id);
+}
