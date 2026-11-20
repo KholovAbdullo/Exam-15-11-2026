@@ -1,10 +1,21 @@
-using System.Data;
-using Npgsql;
+using Domain.Models;
+using Infrastructure.Configurations;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Data;
 
-public class Database
+public class Database(DbContextOptions<Database> options):DbContext(options)
 {
-    private string ConnectionString="Host=localhost;Port=5432;Database=exam;Username=postgres;Password=1234";
-    public IDbConnection Connection()=>new NpgsqlConnection(ConnectionString);
+    public DbSet<Department> Departments { get; set; }
+    public DbSet<Employee> Employees { get; set; }
+    public DbSet<LeaveRequest> LeaveRequests { get; set; }
+    public DbSet<Position> Positions { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfiguration(new DepartmentConfiguration());
+        modelBuilder.ApplyConfiguration(new PositionConfiguration());
+        modelBuilder.ApplyConfiguration(new LeaveRequestConfiguration());
+        modelBuilder.ApplyConfiguration(new EmployeeConfiguration());
+    }
 }

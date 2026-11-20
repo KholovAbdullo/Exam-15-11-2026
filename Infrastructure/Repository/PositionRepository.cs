@@ -2,6 +2,7 @@ using Dapper;
 using Domain.Interfaces;
 using Domain.Models;
 using Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Repository;
 
@@ -11,40 +12,51 @@ public class PositionRepository(Database database):IPositionRepository
 
     public async Task<bool> AddPosition(Position position)
     {
-        using var conn=database1.Connection();
-        var query = "insert into Position(Title,MinSalary,MaxSalary) values(@Title,@MinSalary,@MaxSalary)";
-        var res = await conn.ExecuteAsync(query,position);
+        database1.Positions.Add(position);
+        var res = await database1.SaveChangesAsync();
         return res>0;
     }
 
     public async Task<bool> DeletePosition(int id)
     {
-        using var conn=database1.Connection();
-        var query = "delete from Position where id=@id";
-        var res = await conn.ExecuteAsync(query,new {id});
-        return res>0;
+        var res = await database1.Positions.FirstOrDefaultAsync(x=>x.id==id);
+        if (res != null)
+        {
+            database1.Positions.Remove(res);
+        }
+
+        var re = await database1.SaveChangesAsync();
+        return re>0;
     }
 
     public async Task<Position> GetPosition(int id)
     {
-        using var conn=database1.Connection();
-        var query = "select * from Position where id=@id";
-        var res = await conn.QuerySingleOrDefaultAsync<Position>(query,new{id});
-        return res!;
+        var res = await database1.Positions.FirstOrDefaultAsync(x=>x.id==id);
+        if (res == null)
+        {
+            return null!;
+        }
+
+        return res;
     }
 
     public async Task<List<Position>> GetPositions()
     {
-        using var conn=database1.Connection();
-        var query = await conn.QueryAsync<Position>("select * from Position");
-        return query.ToList();
+        return await database1.Positions.ToListAsync();
     }
 
     public async Task<bool> UpdatePosition(int id, Position position)
     {
-        using var conn=database1.Connection();
-        var query = "update Position set Title=@Title,MinSalary=@MinSalary,MaxSalary=@MaxSalary where id=@id";
-        var res = await conn.ExecuteAsync(query,new {id,position.Title,position.MinSalary,position.MaxSalary});
-        return res>0;
+        var res = await database1.Positions.FirstOrDefaultAsync(x=>x.id==id);
+        if (res != null)
+        {
+            res.Title=position.Title;
+            res.MinSalary=position.MinSalary;
+            res.MaxSalary=position.MaxSalary;
+        }
+
+        var re = await database1.SaveChangesAsync();
+        return re>0;
     }
+
 }

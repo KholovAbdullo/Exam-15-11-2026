@@ -10,4 +10,6 @@ public interface IEmployeeRepository
     Task<Employee> GetEmployee(int id);
     Task<List<Employee>> GetEmployees();
     Task<bool> EmployeePatch(int id);
+    Task<Employee> GetEmployeeAsync(int id);
+    Task<List<Employee>> GetEmployeesAsync();
 }

@@ -1,7 +1,7 @@
-using Dapper;
 using Domain.Interfaces;
 using Domain.Models;
 using Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Repository;
 
@@ -11,40 +11,71 @@ public class LeaveRequestRepository(Database database):ILeaveRequestRepository
 
     public async Task<bool> AddLeaveRequest(LeaveRequest leaveRequest)
     {
-        using var conn=database1.Connection();
-        var query = "insert into LeaveRequest(EmployeeId,LeaveType,StartDate,EndDate,Status,Reason,CreatedAt) values(@EmployeeId,@LeaveType,@StartDate,@EndDate,@Status,@Reason,@CreatedAt)";
-        var res = await conn.ExecuteAsync(query,leaveRequest);
+        database1.LeaveRequests.Add(leaveRequest);
+        var res = await database1.SaveChangesAsync();
         return res>0;
     }
 
     public async Task<bool> DeleteLeaveRequest(int id)
     {
-        using var conn=database1.Connection();
-        var query = "delete from LeaveRequest where id=@id";
-        var res = await conn.ExecuteAsync(query,new {id});
-        return res>0;
+        var res = await database1.LeaveRequests.FirstOrDefaultAsync(x=>x.id==id);
+        if (res != null)
+        {
+            database1.LeaveRequests.Remove(res);
+        }
+
+        var re = await database1.SaveChangesAsync();
+        return re>0;
     }
 
     public async Task<LeaveRequest> GetLeaveRequest(int id)
     {
-        using var conn=database1.Connection();
-        var query = "select * from LeaveRequest where id=@id";
-        var res = await conn.QuerySingleOrDefaultAsync<LeaveRequest>(query,new{id});
-        return res!;
+        var res = await database1.LeaveRequests.FirstOrDefaultAsync(x=>x.id==id);
+        if (res == null)
+        {
+            return null!;
+        }
+
+        return res;
     }
 
-    public async Task<List<LeaveRequest>> GetLeaveRequests()
+    public async Task<LeaveRequest> GetLeaveRequestAsync(int id)
     {
-        using var conn=database1.Connection();
-        var query = await conn.QueryAsync<LeaveRequest>("select * from LeaveRequest");
-        return query.ToList();
+        var res = await database1.LeaveRequests.Include(x=>x.Employee).FirstOrDefaultAsync(x=>x.id==id);
+        if (res == null)
+        {
+            return null!;
+        }
+        return res;
+    }
+
+
+    public Task<List<LeaveRequest>> GetLeaveRequests()
+    {
+        return database1.LeaveRequests.ToListAsync();
+    }
+
+    public async Task<List<LeaveRequest>> GetLeaveRequestsAsync()
+    {
+        return await database1.LeaveRequests.Include(x=>x.Employee).ToListAsync();
     }
 
     public async Task<bool> UpdateLeaveRequest(int id, LeaveRequest leaveRequest)
     {
-        using var conn=database1.Connection();
-        var query = "update LeaveRequest set EmployeeId=@EmployeeId,LeaveType=@LeaveType,StartDate=@StartDate,EndDate=@EndDate,Status=@Status,Reason=@Reason,CreatedAt=@CreatedAt where id=@id";
-        var res = await conn.ExecuteAsync(query,new {id,leaveRequest.EmployeeId,leaveRequest.LeaveType,leaveRequest.StartDate,leaveRequest.EndDate,leaveRequest.Status,leaveRequest.Reason,leaveRequest.CreatedAt});
-        return res>0;
+        var res = await database1.LeaveRequests.FirstOrDefaultAsync(x=>x.id==id);
+        if (res != null)
+        {
+            res.EmployeeId=leaveRequest.EmployeeId;
+            res.LeaveType=leaveRequest.LeaveType;
+            res.StartDate=leaveRequest.StartDate;
+            res.EndDate=leaveRequest.EndDate;
+            res.Status=leaveRequest.Status;
+            res.Reason=leaveRequest.Reason;
+            res.CreatedAt=leaveRequest.CreatedAt;
+        }
+
+        var re = await database1.SaveChangesAsync();
+        return re>0;
     }
+
 }

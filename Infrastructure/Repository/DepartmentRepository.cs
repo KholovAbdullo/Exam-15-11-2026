@@ -2,6 +2,7 @@ using Dapper;
 using Domain.Interfaces;
 using Domain.Models;
 using Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Repository;
 
@@ -11,41 +12,51 @@ public class DepartmentRepository(Database database):IDepartmentRepository
 
     public async Task<bool> AddDepartment(Department department)
     {
-        using var conn = database1.Connection();
-        var query = "insert into Department(Name,Description,CreatedAt) values(@Name,@Description,@CreatedAt)";
-        var res = await conn.ExecuteAsync(query,department);
+        database1.Departments.Add(department);
+        var res = await database1.SaveChangesAsync();
         return res>0;
     }
 
     public async Task<bool> DeleteDepartment(int id)
     {
-        using var conn = database1.Connection();
-        var query = "delete from Department where id=@id";
-        var res = await conn.ExecuteAsync(query,new {id});
-        return res>0;
+        var res = await database1.Departments.FirstOrDefaultAsync(x=>x.id==id);
+        if (res != null)
+        {
+            database1.Departments.Remove(res);
+        }
+
+        var re = await database1.SaveChangesAsync();
+        return re>0;
     }
 
     public async Task<Department> GetDepartment(int id)
     {
-        using var conn=database1.Connection();
-        var query = "select * from Department where id=@id";
-        var res = await conn.QuerySingleOrDefaultAsync<Department>(query,new{id});
-        return res!;
+        var res = await database1.Departments.FirstOrDefaultAsync(x=>x.id==id);
+        if (res == null)
+        {
+            return null!;
+        }
+
+        return res;
     }
 
     public async Task<List<Department>> GetDepartments()
     {
-        using var conn=database1.Connection();
-        var query = await conn.QueryAsync<Department>("select * from Department");
-        return query.ToList();
+        return await database1.Departments.ToListAsync();
     }
 
-    public async Task<bool> UpdateDepartment(int id,Department department)
+    public async Task<bool> UpdateDepartment(int id, Department department)
     {
-        using var conn = database1.Connection();
-        var query = "update Department set Name=@Name,Description=@Description,CreatedAt=@CreatedAt where id=@id";
-        var res = await conn.ExecuteAsync(query,new {id,department.Name,department.Description,department.CreatedAt});
-        return res>0;
+        var res = await database1.Departments.FirstOrDefaultAsync(x=>x.id==id);
+        if (res != null)
+        {
+            res.Name=department.Name;
+            res.Description=department.Description;
+            res.CreatedAt=department.CreatedAt;
+        }
+
+        var re = await database1.SaveChangesAsync();
+        return re>0;
     }
 
 }

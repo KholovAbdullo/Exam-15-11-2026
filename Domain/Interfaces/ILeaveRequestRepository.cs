@@ -9,4 +9,6 @@ public interface ILeaveRequestRepository
     Task<bool> DeleteLeaveRequest(int id);
     Task<LeaveRequest> GetLeaveRequest(int id);
     Task<List<LeaveRequest>> GetLeaveRequests();
+    Task<LeaveRequest> GetLeaveRequestAsync(int id);
+    Task<List<LeaveRequest>> GetLeaveRequestsAsync();
 }

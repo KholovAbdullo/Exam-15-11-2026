@@ -2,6 +2,7 @@ using Dapper;
 using Domain.Interfaces;
 using Domain.Models;
 using Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Repository;
 
@@ -11,48 +12,80 @@ public class EmployeeRepository(Database database):IEmployeeRepository
 
     public async Task<bool> AddEmployee(Employee employee)
     {
-        using var conn = database1.Connection();
-        var query = "insert into Employee(FirstName,LastName,Email,Phone,HireDate,Salary,IsActive,DepartmentId,PositionId) values(@FirstName,@LastName,@Email,@Phone,@HireDate,@Salary,@IsActive,@DepartmentId,@PositionId)";
-        var res = await conn.ExecuteAsync(query,employee);
+        database1.Employees.Add(employee);
+        var res = await database1.SaveChangesAsync();
         return res>0;
     }
 
     public async Task<bool> DeleteEmployee(int id)
     {
-        using var conn = database1.Connection();
-        var query = "delete from Employee where id=@id";
-        var res = await conn.ExecuteAsync(query,new {id});
-        return res>0;
+        var res = await database1.Employees.FirstOrDefaultAsync(x=>x.id==id);
+        if (res != null)
+        {
+            database1.Employees.Remove(res);
+        }
+
+        var re = await database1.SaveChangesAsync();
+        return re>0;
     }
 
     public async Task<bool> EmployeePatch(int id)
     {
-        using var conn=database1.Connection();
-        var query = "update Employee set IsActive=false where id=@id";
-        var res = await conn.ExecuteAsync(query,new{id});
-        return res>0;
+        var res = await database1.Employees.FirstOrDefaultAsync(x=>x.id==id);
+        if (res != null)
+        {
+            res.IsActive=false;
+        }
+
+        var re = await database1.SaveChangesAsync();
+        return re>0;
     }
+
     public async Task<Employee> GetEmployee(int id)
     {
-        using var conn=database1.Connection();
-        var query = "select * from Employee where id=@id";
-        var res = await conn.QuerySingleOrDefaultAsync<Employee>(query,new{id});
+        var res = await database1.Employees.Include(x=>x.Department).Include(x=>x.Position).FirstOrDefaultAsync(x=>x.id==id);
+        if (res == null)
+        {
+            return null!;
+        }
+
+        return res;
+    }
+
+    public async Task<Employee> GetEmployeeAsync(int id)
+    {
+        var res = await database1.Employees.Include(x=>x.Department).Include(x=>x.Position).FirstOrDefaultAsync(x=>x.id==id);
         return res!;
     }
 
     public async Task<List<Employee>> GetEmployees()
     {
-        using var conn=database1.Connection();
-        var query = await conn.QueryAsync<Employee>("select * from Employee");
-        return query.ToList();
+        return await database1.Employees.Include(x=>x.Department).Include(x=>x.Position).ToListAsync();
+    }
+
+    public async Task<List<Employee>> GetEmployeesAsync()
+    {
+        return await database1.Employees.Include(x=>x.Department).Include(x=>x.Position).ToListAsync();
     }
 
     public async Task<bool> UpdateEmployee(int id, Employee employee)
     {
-        using var conn = database1.Connection();
-        var query = "update Employee set FirstName=@FirstName,LastName=@LastName,Email=@Email,Phone=@Phone,HireDate=@HireDate,Salary=@Salary,IsActive=@IsActive,DepartmentId=@DepartmentId,PositionId=@PositionId where id=@id";
-        var res = await conn.ExecuteAsync(query,new {id,employee.FirstName,employee.LastName,employee.Email,employee.Phone,employee.HireDate,employee.Salary,employee.IsActive,employee.DepartmentId,employee.PositionId});
-        return res>0;
+        var res = await database1.Employees.FirstOrDefaultAsync(x=>x.id==id);
+        if (res != null)
+        {
+            res.FirstName=employee.FirstName;
+            res.LastName=employee.LastName;
+            res.Email=employee.Email;
+            res.Phone=employee.Phone;
+            res.HireDate=employee.HireDate;
+            res.Salary=employee.Salary;
+            res.IsActive=employee.IsActive;
+            res.DepartmentId=employee.DepartmentId;
+            res.PositionId=employee.PositionId;
+        }
+
+        var re = await database1.SaveChangesAsync();
+        return re>0;
     }
 
 }

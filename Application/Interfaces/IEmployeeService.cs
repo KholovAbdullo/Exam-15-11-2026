@@ -12,4 +12,6 @@ public interface IEmployeeService
     Task<ApiResponse<EmployeeDto>> GetEmployee(int id);
     Task<ApiResponse<List<EmployeeDto>>> GetEmployees();
     Task<ApiResponse<bool>> EmployeePatch(int id);
+    Task<ApiResponse<Employee>> GetEmployeeAsync(int id);
+    Task<ApiResponse<List<Employee>>> GetEmployeesAsync();
 }

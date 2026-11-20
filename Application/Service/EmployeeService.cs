@@ -72,6 +72,18 @@ public class EmployeeService(IEmployeeRepository employeeRepository):IEmployeeSe
         return new ApiResponse<EmployeeDto>(HttpStatusCode.OK, "Employee!",employee);
     }
 
+    public async Task<ApiResponse<Employee>> GetEmployeeAsync(int id)
+    {
+        var res = await employe.GetEmployeeAsync(id);
+        if (res == null)
+        {
+            return new ApiResponse<Employee>(HttpStatusCode.NotFound, "Employee not found!",null!);
+        }
+
+        return new ApiResponse<Employee>(HttpStatusCode.OK, "Employee!",res);
+    }
+
+
     public async Task<ApiResponse<List<EmployeeDto>>> GetEmployees()
     {
         var res = await employe.GetEmployees();
@@ -91,6 +103,13 @@ public class EmployeeService(IEmployeeRepository employeeRepository):IEmployeeSe
 
         return new ApiResponse<List<EmployeeDto>>(HttpStatusCode.OK, "List Employees!", employee);
     }
+
+    public async Task<ApiResponse<List<Employee>>> GetEmployeesAsync()
+    {
+        var res = await employe.GetEmployeesAsync();
+        return new ApiResponse<List<Employee>>(HttpStatusCode.OK, "Employees!",res);
+    }
+
 
     public async Task<ApiResponse<bool>> UpdateEmployee(int id, UpdateEmployeeDto employee)
     {

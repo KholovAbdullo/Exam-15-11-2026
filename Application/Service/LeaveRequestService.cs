@@ -60,6 +60,18 @@ public class LeaveRequestService(ILeaveRequestRepository leaveRequestRepository)
         return new ApiResponse<LeaveRequestDto>(HttpStatusCode.OK, "LeaveRequest!",leaves);
     }
 
+    public async Task<ApiResponse<LeaveRequest>> GetLeaveRequestAsync(int id)
+    {
+        var res = await leave.GetLeaveRequestAsync(id);
+        if (res == null)
+        {
+            return new ApiResponse<LeaveRequest>(HttpStatusCode.NotFound, "LeaveRequest");
+        }
+
+        return new ApiResponse<LeaveRequest>(HttpStatusCode.OK, "LeaveRequest",res);
+    }
+
+
     public async Task<ApiResponse<List<LeaveRequestDto>>> GetLeaveRequests()
     {
         var res = await leave.GetLeaveRequests();
@@ -78,11 +90,17 @@ public class LeaveRequestService(ILeaveRequestRepository leaveRequestRepository)
         return new ApiResponse<List<LeaveRequestDto>>(HttpStatusCode.OK, "List LeaveRequests!",leaves);
     }
 
+    public async Task<ApiResponse<List<LeaveRequest>>> GetLeaveRequestsAsync()
+    {
+        var res = await leave.GetLeaveRequestsAsync();
+        return new ApiResponse<List<LeaveRequest>>(HttpStatusCode.OK, "List LeaveRequests!",res);
+    }
+
+
     public async Task<ApiResponse<bool>> UpdateLeaveRequest(int id, UpdateLeaveRequestDto leaveRequest)
     {
         var leaves = new LeaveRequest()
         {
-            EmployeeId = leaveRequest.EmployeeId,
             LeaveType = leaveRequest.LeaveType,
             StartDate = leaveRequest.StartDate,
             EndDate = leaveRequest.EndDate,

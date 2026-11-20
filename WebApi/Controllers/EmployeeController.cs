@@ -1,6 +1,7 @@
 using Application.DTOs.Employee;
 using Application.Interfaces;
 using Application.Responses;
+using Domain.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Controllers;
@@ -52,5 +53,17 @@ public class EmployeeController(IEmployeeService employeeService, ILogger<Employ
     {
         loggerservic.LogInformation("Patch Employee id{id}",id);
         return await service.EmployeePatch(id);
+    }
+
+    [HttpGet("async/{id:int}")]
+    public async Task<ApiResponse<Employee>> GetEmployeeAsync(int id)
+    {
+        return await service.GetEmployeeAsync(id);
+    }
+
+    [HttpGet("async")]
+    public async Task<ApiResponse<List<Employee>>> GetEmployeesAsync()
+    {
+        return await service.GetEmployeesAsync();
     }
 }

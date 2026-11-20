@@ -1,6 +1,7 @@
 using Application.DTOs.LeaveRequest;
 using Application.Interfaces;
 using Application.Responses;
+using Domain.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Controllers;
@@ -45,5 +46,17 @@ public class LeaveRequestController(ILeaveRequestService leaveRequestService, IL
     {
         loggerservic.LogInformation("Get All LeaveRequests!");
         return await service.GetLeaveRequests();
+    }
+
+    [HttpGet("async/{id:int}")]
+    public async Task<ApiResponse<LeaveRequest>> GetLeaveRequestAsync(int id)
+    {
+        return await service.GetLeaveRequestAsync(id);
+    }
+
+    [HttpGet("async")]
+    public async Task<ApiResponse<List<LeaveRequest>>> GetLeaveRequestsAsync()
+    {
+        return await service.GetLeaveRequestsAsync();
     }
 }

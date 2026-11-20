@@ -3,6 +3,7 @@ using Application.Service;
 using Domain.Interfaces;
 using Infrastructure.Data;
 using Infrastructure.Repository;
+using Microsoft.EntityFrameworkCore;
 using WebApi.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -26,7 +27,7 @@ builder.Services.AddScoped<IEmployeeService,EmployeeService>();
 builder.Services.AddScoped<ILeaveRequestRepository,LeaveRequestRepository>();
 builder.Services.AddScoped<ILeaveRequestService,LeaveRequestService>();
 
-
+builder.Services.AddDbContext<Database>(options =>options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
