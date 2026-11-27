@@ -1,4 +1,5 @@
 using Dapper;
+using Domain.Filters;
 using Domain.Interfaces;
 using Domain.Models;
 using Infrastructure.Data;
@@ -40,9 +41,25 @@ public class PositionRepository(Database database):IPositionRepository
         return res;
     }
 
-    public async Task<List<Position>> GetPositions()
+    public async Task<List<Position>> GetPositions(PositionFilter filter)
     {
-        return await database1.Positions.ToListAsync();
+        var res = database1.Positions.Include(x=>x.Employees).AsQueryable();
+        if (!string.IsNullOrWhiteSpace(filter.Title))
+        {
+            res=res.Where(x=>x.Title.ToLower().Contains(filter.Title.ToLower()));
+        }
+
+        if (filter.MaxSalary.HasValue)
+        {
+            res=res.Where(x=>x.MaxSalary<=filter.MaxSalary.Value);
+        }
+
+        if (filter.MinSalary.HasValue)
+        {
+            res=res.Where(x=>x.MinSalary>=filter.MinSalary.Value);
+        }
+
+        return await res.ToListAsync();
     }
 
     public async Task<bool> UpdatePosition(int id, Position position)

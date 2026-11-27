@@ -1,6 +1,7 @@
 using Application.DTOs.LeaveRequest;
 using Application.Interfaces;
 using Application.Responses;
+using Domain.Filters;
 using Domain.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -42,10 +43,10 @@ public class LeaveRequestController(ILeaveRequestService leaveRequestService, IL
     }
 
     [HttpGet]
-    public async Task<ApiResponse<List<LeaveRequestDto>>> GetLeaveRequests()
+    public async Task<ApiResponse<List<LeaveRequestDto>>> GetLeaveRequests([FromQuery]LeaveRequestFilter filter)
     {
         loggerservic.LogInformation("Get All LeaveRequests!");
-        return await service.GetLeaveRequests();
+        return await service.GetLeaveRequests(filter);
     }
 
     [HttpGet("async/{id:int}")]

@@ -2,6 +2,7 @@ using System.Net;
 using Application.DTOs.Employee;
 using Application.Interfaces;
 using Application.Responses;
+using Domain.Filters;
 using Domain.Interfaces;
 using Domain.Models;
 
@@ -84,9 +85,9 @@ public class EmployeeService(IEmployeeRepository employeeRepository):IEmployeeSe
     }
 
 
-    public async Task<ApiResponse<List<EmployeeDto>>> GetEmployees()
+    public async Task<ApiResponse<List<EmployeeDto>>> GetEmployees(EmployeeFilter filter)
     {
-        var res = await employe.GetEmployees();
+        var res = await employe.GetEmployees(filter);
         var employee = res.Select(e=>new EmployeeDto
         {
             id=e.id,

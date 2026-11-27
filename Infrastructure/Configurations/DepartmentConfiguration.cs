@@ -8,7 +8,7 @@ public class DepartmentConfiguration:IEntityTypeConfiguration<Department>
 {
     public void Configure(EntityTypeBuilder<Department> builder)
     {
-        builder.ToTable("Departments");
+        builder.ToTable("Departments");  
         builder.HasKey(x=>x.id);
         builder.Property(x=>x.id).ValueGeneratedOnAdd();
         builder.Property(x=>x.Name).IsRequired().HasMaxLength(100);

@@ -2,6 +2,7 @@ using System.Net;
 using Application.DTOs.Department;
 using Application.Interfaces;
 using Application.Responses;
+using Domain.Filters;
 using Domain.Interfaces;
 using Domain.Models;
 
@@ -52,9 +53,9 @@ public class DepartmentService(IDepartmentRepository departmentRepository):IDepa
         return new ApiResponse<DepartmentDto>(HttpStatusCode.OK, "Department!",depart);
     }
 
-    public async Task<ApiResponse<List<DepartmentDto>>> GetDepartments()
+    public async Task<ApiResponse<List<DepartmentDto>>> GetDepartments(DepartmentFilter filter)
     {
-        var res = await departmente.GetDepartments();
+        var res = await departmente.GetDepartments(filter);
         var depart = res.Select(d=>new DepartmentDto
         {
             Id=d.id,

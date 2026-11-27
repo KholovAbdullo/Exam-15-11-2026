@@ -1,3 +1,4 @@
+using Domain.Filters;
 using Domain.Models;
 
 namespace Domain.Interfaces;
@@ -8,7 +9,7 @@ public interface ILeaveRequestRepository
     Task<bool> UpdateLeaveRequest(int id,LeaveRequest leaveRequest);
     Task<bool> DeleteLeaveRequest(int id);
     Task<LeaveRequest> GetLeaveRequest(int id);
-    Task<List<LeaveRequest>> GetLeaveRequests();
+    Task<List<LeaveRequest>> GetLeaveRequests(LeaveRequestFilter filter);
     Task<LeaveRequest> GetLeaveRequestAsync(int id);
     Task<List<LeaveRequest>> GetLeaveRequestsAsync();
 }

@@ -2,6 +2,7 @@ using System.Net;
 using Application.DTOs.LeaveRequest;
 using Application.Interfaces;
 using Application.Responses;
+using Domain.Filters;
 using Domain.Interfaces;
 using Domain.Models;
 
@@ -72,9 +73,9 @@ public class LeaveRequestService(ILeaveRequestRepository leaveRequestRepository)
     }
 
 
-    public async Task<ApiResponse<List<LeaveRequestDto>>> GetLeaveRequests()
+    public async Task<ApiResponse<List<LeaveRequestDto>>> GetLeaveRequests(LeaveRequestFilter filter)
     {
-        var res = await leave.GetLeaveRequests();
+        var res = await leave.GetLeaveRequests(filter);
         var leaves = res.Select(l=>new LeaveRequestDto
         {
             Id=l.id,

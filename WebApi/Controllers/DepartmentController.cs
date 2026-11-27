@@ -1,6 +1,7 @@
 using Application.DTOs.Department;
 using Application.Interfaces;
 using Application.Responses;
+using Domain.Filters;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Controllers;
@@ -42,9 +43,9 @@ public class DepartmentController(IDepartmentService departmentService,ILogger<D
     }
 
     [HttpGet]
-    public async Task<ApiResponse<List<DepartmentDto>>> GetDepartments()
+    public async Task<ApiResponse<List<DepartmentDto>>> GetDepartments([FromQuery]DepartmentFilter filter)
     {
         loggerservic.LogInformation("Get All Department!");
-        return await service.GetDepartments();
+        return await service.GetDepartments(filter);
     }
 }

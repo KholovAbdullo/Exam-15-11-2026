@@ -1,3 +1,4 @@
+using Domain.Filters;
 using Domain.Models;
 
 namespace Domain.Interfaces;
@@ -8,5 +9,5 @@ public interface IDepartmentRepository
     Task<bool> UpdateDepartment(int id,Department department);
     Task<bool> DeleteDepartment(int id);
     Task<Department> GetDepartment(int id);
-    Task<List<Department>> GetDepartments();
+    Task<List<Department>> GetDepartments(DepartmentFilter filter);
 }

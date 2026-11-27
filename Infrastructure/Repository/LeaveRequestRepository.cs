@@ -1,3 +1,4 @@
+using Domain.Filters;
 using Domain.Interfaces;
 using Domain.Models;
 using Infrastructure.Data;
@@ -50,9 +51,34 @@ public class LeaveRequestRepository(Database database):ILeaveRequestRepository
     }
 
 
-    public Task<List<LeaveRequest>> GetLeaveRequests()
+    public async Task<List<LeaveRequest>> GetLeaveRequests(LeaveRequestFilter filter)
     {
-        return database1.LeaveRequests.ToListAsync();
+        var res = database1.LeaveRequests.Include(x=>x.Employee).AsQueryable();
+        if (filter.EmployeeId.HasValue)
+        {
+            res=res.Where(x=>x.EmployeeId==filter.EmployeeId);
+        }
+
+        if (filter.LeaveType.HasValue)
+        {
+            res=res.Where(x=>x.LeaveType==filter.LeaveType);
+        }
+
+        if (filter.Status.HasValue)
+        {
+            res=res.Where(x=>x.Status==filter.Status);
+        }
+
+        if (filter.StartDate.HasValue)
+        {
+            res=res.Where(x=>x.StartDate>=filter.StartDate.Value);
+        }
+
+        if (filter.EndDate.HasValue)
+        {
+            res=res.Where(x=>x.EndDate<=filter.EndDate.Value);
+        }
+        return await res.ToListAsync();
     }
 
     public async Task<List<LeaveRequest>> GetLeaveRequestsAsync()

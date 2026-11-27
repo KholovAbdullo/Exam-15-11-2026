@@ -1,4 +1,5 @@
 using Dapper;
+using Domain.Filters;
 using Domain.Interfaces;
 using Domain.Models;
 using Infrastructure.Data;
@@ -40,9 +41,20 @@ public class DepartmentRepository(Database database):IDepartmentRepository
         return res;
     }
 
-    public async Task<List<Department>> GetDepartments()
+    public async Task<List<Department>> GetDepartments(DepartmentFilter filter)
     {
-        return await database1.Departments.ToListAsync();
+        var department = database1.Departments.AsNoTracking().AsQueryable();
+        if (!string.IsNullOrWhiteSpace(filter.Name))
+        {
+            department = department.Where(x=>x.Name.ToLower().Contains(filter.Name.ToLower()));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Description))
+        {
+            department = department.Where(x=>x.Description!.Contains(filter.Description));
+        }
+
+        return await department.ToListAsync();
     }
 
     public async Task<bool> UpdateDepartment(int id, Department department)

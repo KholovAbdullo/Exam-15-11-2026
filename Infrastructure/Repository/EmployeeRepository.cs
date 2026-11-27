@@ -1,4 +1,5 @@
 using Dapper;
+using Domain.Filters;
 using Domain.Interfaces;
 using Domain.Models;
 using Infrastructure.Data;
@@ -58,9 +59,45 @@ public class EmployeeRepository(Database database):IEmployeeRepository
         return res!;
     }
 
-    public async Task<List<Employee>> GetEmployees()
+    public async Task<List<Employee>> GetEmployees(EmployeeFilter filter)
     {
-        return await database1.Employees.Include(x=>x.Department).Include(x=>x.Position).ToListAsync();
+        var res = database1.Employees.Include(x=>x.Department).Include(x=>x.Position).AsQueryable();
+        if (!string.IsNullOrWhiteSpace(filter.FirstName))
+        {
+            res=res.Where(x=>x.FirstName.ToLower().Contains(filter.FirstName.ToLower()));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.LastName))
+        {
+            res=res.Where(x=>x.LastName.ToLower().Contains(filter.LastName.ToLower()));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Email))
+        {
+            res=res.Where(x=>x.Email.ToLower().Contains(filter.Email.ToLower()));
+        }
+
+        if (filter.IsActive.HasValue)
+        {
+            res=res.Where(x=>x.IsActive==filter.IsActive);
+        }
+
+        if (filter.DepartmentId.HasValue)
+        {
+            res=res.Where(x=>x.DepartmentId==filter.DepartmentId);
+        }
+
+        if (filter.PositionId.HasValue)
+        {
+            res=res.Where(x=>x.PositionId==filter.PositionId);
+        }
+
+        if (filter.Salary.HasValue)
+        {
+            res=res.Where(x=>x.Salary==filter.Salary);
+        }
+
+        return await res.ToListAsync();
     }
 
     public async Task<List<Employee>> GetEmployeesAsync()

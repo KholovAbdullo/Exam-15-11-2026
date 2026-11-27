@@ -1,6 +1,7 @@
 using Application.DTOs.Employee;
 using Application.Interfaces;
 using Application.Responses;
+using Domain.Filters;
 using Domain.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -42,10 +43,10 @@ public class EmployeeController(IEmployeeService employeeService, ILogger<Employ
     }
 
     [HttpGet]
-    public async Task<ApiResponse<List<EmployeeDto>>> GetEmployees()
+    public async Task<ApiResponse<List<EmployeeDto>>> GetEmployees([FromQuery]EmployeeFilter filter)
     {
         loggerservic.LogInformation("Get All Employees!");
-        return await service.GetEmployees();
+        return await service.GetEmployees(filter);
     }
 
     [HttpPatch("{id:int}")]

@@ -2,6 +2,7 @@ using System.Net;
 using Application.DTOs.Position;
 using Application.Interfaces;
 using Application.Responses;
+using Domain.Filters;
 using Domain.Interfaces;
 using Domain.Models;
 
@@ -53,9 +54,9 @@ public class PositionService(IPositionRepository positionRepository):IPositionSe
         return new ApiResponse<PositionDto>(HttpStatusCode.OK, "Position!",position);
     }
 
-    public async Task<ApiResponse<List<PositionDto>>> GetPositions()
+    public async Task<ApiResponse<List<PositionDto>>> GetPositions(PositionFilter filter)
     {
-        var res = await Position.GetPositions();
+        var res = await Position.GetPositions(filter);
         var position = res.Select(p=>new PositionDto
         {
             Id=p.id,

@@ -1,5 +1,6 @@
 using Application.DTOs.Department;
 using Application.Responses;
+using Domain.Filters;
 using Domain.Models;
 
 namespace Application.Interfaces;
@@ -10,5 +11,5 @@ public interface IDepartmentService
     Task<ApiResponse<bool>> UpdateDepartment(int id,UpdateDepartmentDto department);
     Task<ApiResponse<bool>> DeleteDepartment(int id);
     Task<ApiResponse<DepartmentDto>> GetDepartment(int id);
-    Task<ApiResponse<List<DepartmentDto>>> GetDepartments();
+    Task<ApiResponse<List<DepartmentDto>>> GetDepartments(DepartmentFilter filter);
 }

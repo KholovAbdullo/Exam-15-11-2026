@@ -1,6 +1,7 @@
 using Application.DTOs.Position;
 using Application.Interfaces;
 using Application.Responses;
+using Domain.Filters;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Controllers;
@@ -41,9 +42,9 @@ public class PositionController(IPositionService positionService,ILogger<Positio
     }
 
     [HttpGet]
-    public async Task<ApiResponse<List<PositionDto>>> GetPositions()
+    public async Task<ApiResponse<List<PositionDto>>> GetPositions([FromQuery]PositionFilter filter)
     {
         loggerservice.LogInformation("Get all Positions!");
-        return await service.GetPositions();
+        return await service.GetPositions(filter);
     }
 }
