@@ -9,7 +9,7 @@ public interface IEmployeeRepository
     Task<bool> UpdateEmployee(int id,Employee employee);
     Task<bool> DeleteEmployee(int id);
     Task<Employee> GetEmployee(int id);
-    Task<List<Employee>> GetEmployees(EmployeeFilter filter);
+    Task<(List<Employee> employees, int TotalCount)> GetEmployees(EmployeeFilter filter);
     Task<bool> EmployeePatch(int id);
     Task<Employee> GetEmployeeAsync(int id);
     Task<List<Employee>> GetEmployeesAsync();

@@ -85,24 +85,29 @@ public class EmployeeService(IEmployeeRepository employeeRepository):IEmployeeSe
     }
 
 
-    public async Task<ApiResponse<List<EmployeeDto>>> GetEmployees(EmployeeFilter filter)
+    public async Task<PagedResponse<List<EmployeeDto>>> GetEmployees(EmployeeFilter? filter)
     {
-        var res = await employe.GetEmployees(filter);
-        var employee = res.Select(e=>new EmployeeDto
-        {
-            id=e.id,
-            FirstName=e.FirstName,
-            LastName=e.LastName,
-            Email=e.Email,
-            Phone=e.Phone,
-            HireDate=e.HireDate,
-            Salary=e.Salary,
-            IsActive=e.IsActive,
-            DepartmentId=e.DepartmentId,
-            PositionId=e.PositionId
-        }).ToList();
 
-        return new ApiResponse<List<EmployeeDto>>(HttpStatusCode.OK, "List Employees!", employee);
+        filter ??=new EmployeeFilter();
+        filter.Page=Math.Max(1,filter.Page);
+        filter.PageSize=Math.Clamp(filter.PageSize,1,100);
+
+        var (employees, totalcount) = await employe.GetEmployees(filter);
+        var totalPages = (int)Math.Ceiling(totalcount / (double)filter.PageSize);
+        var result = employees.Select(e => new EmployeeDto
+        {
+            id = e.id,
+            FirstName = e.FirstName,
+            LastName = e.LastName,
+            Email = e.Email,
+            Phone = e.Phone,
+            HireDate = e.HireDate,
+            Salary = e.Salary,
+            IsActive = e.IsActive,
+            DepartmentId = e.DepartmentId,
+            PositionId = e.PositionId
+        }).ToList();
+        return new PagedResponse<List<EmployeeDto>>(HttpStatusCode.OK,"Employees!",result,totalcount,filter.Page,filter.PageSize,totalPages);
     }
 
     public async Task<ApiResponse<List<Employee>>> GetEmployeesAsync()

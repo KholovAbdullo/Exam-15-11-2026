@@ -41,9 +41,9 @@ public class DepartmentRepository(Database database):IDepartmentRepository
         return res;
     }
 
-    public async Task<List<Department>> GetDepartments(DepartmentFilter filter)
+    public async Task<(List<Department> departments, int TotalCount)> GetDepartments(DepartmentFilter filter)
     {
-        var department = database1.Departments.AsNoTracking().AsQueryable();
+        IQueryable<Department> department = database1.Departments.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(filter.Name))
         {
             department = department.Where(x=>x.Name.ToLower().Contains(filter.Name.ToLower()));
@@ -54,7 +54,20 @@ public class DepartmentRepository(Database database):IDepartmentRepository
             department = department.Where(x=>x.Description!.Contains(filter.Description));
         }
 
-        return await department.ToListAsync();
+        var totalRecords = await department.CountAsync();
+        var offset = ((long)filter.Page - 1) * filter.PageSize;
+        if (offset > int.MaxValue)
+        {
+            return (new List<Department>(), totalRecords);
+        }
+
+        var pageEmployees = await department
+            .OrderBy(x => x.id)
+            .Skip((int)offset)
+            .Take(filter.PageSize)
+            .ToListAsync();
+
+        return (pageEmployees, totalRecords);
     }
 
     public async Task<bool> UpdateDepartment(int id, Department department)
@@ -70,5 +83,4 @@ public class DepartmentRepository(Database database):IDepartmentRepository
         var re = await database1.SaveChangesAsync();
         return re>0;
     }
-
 }

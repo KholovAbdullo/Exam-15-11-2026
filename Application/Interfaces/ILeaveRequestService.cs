@@ -11,7 +11,7 @@ public interface ILeaveRequestService
     Task<ApiResponse<bool>> UpdateLeaveRequest(int id,UpdateLeaveRequestDto leaveRequest);
     Task<ApiResponse<bool>> DeleteLeaveRequest(int id);
     Task<ApiResponse<LeaveRequestDto>> GetLeaveRequest(int id);
-    Task<ApiResponse<List<LeaveRequestDto>>> GetLeaveRequests(LeaveRequestFilter filter);
+    Task<PagedResponse<List<LeaveRequestDto>>> GetLeaveRequests(LeaveRequestFilter? filter);
     Task<ApiResponse<LeaveRequest>> GetLeaveRequestAsync(int id);
     Task<ApiResponse<List<LeaveRequest>>> GetLeaveRequestsAsync();
 }

@@ -41,9 +41,9 @@ public class PositionRepository(Database database):IPositionRepository
         return res;
     }
 
-    public async Task<List<Position>> GetPositions(PositionFilter filter)
+    public async Task<(List<Position> positions, int TotalCount)> GetPositions(PositionFilter filter)
     {
-        var res = database1.Positions.Include(x=>x.Employees).AsQueryable();
+        IQueryable<Position> res = database1.Positions.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(filter.Title))
         {
             res=res.Where(x=>x.Title.ToLower().Contains(filter.Title.ToLower()));
@@ -59,7 +59,20 @@ public class PositionRepository(Database database):IPositionRepository
             res=res.Where(x=>x.MinSalary>=filter.MinSalary.Value);
         }
 
-        return await res.ToListAsync();
+        var totalRecords = await res.CountAsync();
+        var offset = ((long)filter.Page-1)*filter.PageSize;
+        if(offset > int.MaxValue)
+        {
+            return (new List<Position>(),totalRecords);
+        }
+
+        var pageposition = await res
+        .OrderBy(x=>x.id)
+        .Skip((int)offset)
+        .Take(filter.PageSize)
+        .ToListAsync();
+
+        return (pageposition, totalRecords);
     }
 
     public async Task<bool> UpdatePosition(int id, Position position)

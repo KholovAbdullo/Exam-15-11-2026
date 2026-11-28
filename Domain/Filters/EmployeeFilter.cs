@@ -9,4 +9,7 @@ public class EmployeeFilter
     public int? DepartmentId { get; set; }
     public int? PositionId { get; set; }
     public decimal? Salary { get; set; }
+    public int Page {get; set;}=1;
+    public int PageSize {get; set;}=10;  
+
 }

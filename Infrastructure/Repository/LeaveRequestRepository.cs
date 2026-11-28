@@ -51,9 +51,9 @@ public class LeaveRequestRepository(Database database):ILeaveRequestRepository
     }
 
 
-    public async Task<List<LeaveRequest>> GetLeaveRequests(LeaveRequestFilter filter)
+    public async Task<(List<LeaveRequest> leaveRequests,int TotalCount)> GetLeaveRequests(LeaveRequestFilter filter)
     {
-        var res = database1.LeaveRequests.Include(x=>x.Employee).AsQueryable();
+        IQueryable<LeaveRequest> res = database1.LeaveRequests.AsNoTracking();
         if (filter.EmployeeId.HasValue)
         {
             res=res.Where(x=>x.EmployeeId==filter.EmployeeId);
@@ -78,7 +78,21 @@ public class LeaveRequestRepository(Database database):ILeaveRequestRepository
         {
             res=res.Where(x=>x.EndDate<=filter.EndDate.Value);
         }
-        return await res.ToListAsync();
+        
+        var totalRecords = await res.CountAsync();
+        var offset = ((long)filter.Page-1)*filter.PageSize;
+        if (offset > int.MaxValue)
+        {
+            return (new List<LeaveRequest>(), totalRecords);
+        }
+
+        var pageLeaverequest = await res
+        .OrderBy(x=>x.id)
+        .Skip((int)offset)
+        .Take(filter.PageSize)
+        .ToListAsync();
+
+        return (pageLeaverequest, totalRecords);
     }
 
     public async Task<List<LeaveRequest>> GetLeaveRequestsAsync()
@@ -103,5 +117,4 @@ public class LeaveRequestRepository(Database database):ILeaveRequestRepository
         var re = await database1.SaveChangesAsync();
         return re>0;
     }
-
 }

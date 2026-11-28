@@ -53,19 +53,23 @@ public class DepartmentService(IDepartmentRepository departmentRepository):IDepa
         return new ApiResponse<DepartmentDto>(HttpStatusCode.OK, "Department!",depart);
     }
 
-    public async Task<ApiResponse<List<DepartmentDto>>> GetDepartments(DepartmentFilter filter)
+    public async Task<PagedResponse<List<DepartmentDto>>> GetDepartments(DepartmentFilter? filter)
+{
+    filter ??= new DepartmentFilter();
+    filter.Page = Math.Max(1, filter.Page);
+    filter.PageSize = Math.Clamp(filter.PageSize, 1, 100);
+    var (department, totalRecords) = await departmente.GetDepartments(filter);
+    var depart = department.Select(d => new DepartmentDto
     {
-        var res = await departmente.GetDepartments(filter);
-        var depart = res.Select(d=>new DepartmentDto
-        {
-            Id=d.id,
-            Name=d.Name,
-            Description=d.Description,
-            CreatedAt=d.CreatedAt
-        }).ToList();
+        Id = d.id,
+        Name = d.Name,
+        Description = d.Description,
+        CreatedAt = d.CreatedAt
+    }).ToList();
 
-        return new ApiResponse<List<DepartmentDto>>(HttpStatusCode.OK, "List Departments!",depart);
-    }
+    var totalPages = (int)Math.Ceiling(totalRecords / (double)filter.PageSize);
+    return new PagedResponse<List<DepartmentDto>>(HttpStatusCode.OK,"List Departments!",depart,totalRecords,filter.Page,filter.PageSize,totalPages);
+}
 
     public async Task<ApiResponse<bool>> UpdateDepartment(int id, UpdateDepartmentDto department)
     {
@@ -80,5 +84,4 @@ public class DepartmentService(IDepartmentRepository departmentRepository):IDepa
         ? new ApiResponse<bool>(HttpStatusCode.OK, "Update!",res)
         : new ApiResponse<bool>(HttpStatusCode.InternalServerError, "Error Update!",res);
     }
-
 }

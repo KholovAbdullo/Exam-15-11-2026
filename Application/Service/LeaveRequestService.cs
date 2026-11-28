@@ -73,22 +73,26 @@ public class LeaveRequestService(ILeaveRequestRepository leaveRequestRepository)
     }
 
 
-    public async Task<ApiResponse<List<LeaveRequestDto>>> GetLeaveRequests(LeaveRequestFilter filter)
+    public async Task<PagedResponse<List<LeaveRequestDto>>> GetLeaveRequests(LeaveRequestFilter? filter)
     {
-        var res = await leave.GetLeaveRequests(filter);
-        var leaves = res.Select(l=>new LeaveRequestDto
+        filter ??= new LeaveRequestFilter();
+        filter.Page = Math.Max(1, filter.Page);
+        filter.PageSize = Math.Clamp(filter.PageSize, 1, 100);
+        var (leaveRequest, totalRecords) = await leave.GetLeaveRequests(filter);
+        var leaves = leaveRequest.Select(l => new LeaveRequestDto
         {
-            Id=l.id,
-            EmployeeId=l.EmployeeId,
-            LeaveType=l.LeaveType,
-            StartDate=l.StartDate,
-            EndDate=l.EndDate,
-            Status=l.Status,
-            Reason=l.Reason,
-            CreatedAt=l.CreatedAt
+            Id = l.id,
+            EmployeeId = l.EmployeeId,
+            LeaveType = l.LeaveType,
+            StartDate = l.StartDate,
+            EndDate = l.EndDate,
+            Status = l.Status,
+            Reason = l.Reason,
+            CreatedAt = l.CreatedAt
         }).ToList();
 
-        return new ApiResponse<List<LeaveRequestDto>>(HttpStatusCode.OK, "List LeaveRequests!",leaves);
+        var totalPages = (int)Math.Ceiling(totalRecords / (double)filter.PageSize);
+        return new PagedResponse<List<LeaveRequestDto>>(HttpStatusCode.OK,"List LeaveRequests!",leaves,totalRecords,filter.Page,filter.PageSize,totalPages);
     }
 
     public async Task<ApiResponse<List<LeaveRequest>>> GetLeaveRequestsAsync()

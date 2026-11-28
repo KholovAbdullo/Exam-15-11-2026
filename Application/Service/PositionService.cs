@@ -54,17 +54,21 @@ public class PositionService(IPositionRepository positionRepository):IPositionSe
         return new ApiResponse<PositionDto>(HttpStatusCode.OK, "Position!",position);
     }
 
-    public async Task<ApiResponse<List<PositionDto>>> GetPositions(PositionFilter filter)
+    public async Task<PagedResponse<List<PositionDto>>> GetPositions(PositionFilter? filter)
     {
-        var res = await Position.GetPositions(filter);
-        var position = res.Select(p=>new PositionDto
+        filter ??= new PositionFilter();
+        filter.Page = Math.Max(1, filter.Page);
+        filter.PageSize = Math.Clamp(filter.PageSize, 1, 100);
+        var (positions, totalRecords) = await Position.GetPositions(filter);
+        var position = positions.Select(p => new PositionDto
         {
-            Id=p.id,
-            Title=p.Title,
-            MinSalary=p.MinSalary,
-            MaxSalary=p.MaxSalary
+            Id = p.id,
+            Title = p.Title,
+            MinSalary = p.MinSalary,
+            MaxSalary = p.MaxSalary
         }).ToList();
-        return new ApiResponse<List<PositionDto>>(HttpStatusCode.OK, "List Positions!",position);
+        var totalPages = (int)Math.Ceiling(totalRecords / (double)filter.PageSize);
+        return new PagedResponse<List<PositionDto>>(HttpStatusCode.OK,"List Positions!",position,totalRecords,filter.Page,filter.PageSize,totalPages);
     }
 
     public async Task<ApiResponse<bool>> UpdatePosition(int id, UpdatePositionDto position)
@@ -81,5 +85,4 @@ public class PositionService(IPositionRepository positionRepository):IPositionSe
         ? new ApiResponse<bool>(HttpStatusCode.OK, "update!",res)
         : new ApiResponse<bool>(HttpStatusCode.InternalServerError, "Error update!",res);
     }
-
 }

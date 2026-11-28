@@ -28,7 +28,7 @@ public class Employee
     [Range(0,double.MaxValue)]
     public decimal Salary { get; set; }
 
-    public bool IsActive { get; set; }=true;
+    public bool IsActive { get; set; }
     
     public int DepartmentId { get; set; }
     public Department Department { get; set; }=null!;

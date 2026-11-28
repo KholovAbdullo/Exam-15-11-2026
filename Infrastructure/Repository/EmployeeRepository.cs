@@ -59,9 +59,9 @@ public class EmployeeRepository(Database database):IEmployeeRepository
         return res!;
     }
 
-    public async Task<List<Employee>> GetEmployees(EmployeeFilter filter)
+    public async Task<(List<Employee> employees, int TotalCount)> GetEmployees(EmployeeFilter filter)
     {
-        var res = database1.Employees.Include(x=>x.Department).Include(x=>x.Position).AsQueryable();
+        IQueryable<Employee> res = database1.Employees.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(filter.FirstName))
         {
             res=res.Where(x=>x.FirstName.ToLower().Contains(filter.FirstName.ToLower()));
@@ -97,7 +97,20 @@ public class EmployeeRepository(Database database):IEmployeeRepository
             res=res.Where(x=>x.Salary==filter.Salary);
         }
 
-        return await res.ToListAsync();
+        var totalRecords = await res.CountAsync();
+        var offset = ((long)filter.Page - 1) * filter.PageSize;
+        if (offset > int.MaxValue)
+        {
+            return (new List<Employee>(), totalRecords);
+        }
+
+        var pageEmployees = await res
+            .OrderBy(x => x.id)
+            .Skip((int)offset)
+            .Take(filter.PageSize)
+            .ToListAsync();
+
+        return (pageEmployees, totalRecords);
     }
 
     public async Task<List<Employee>> GetEmployeesAsync()
@@ -124,5 +137,4 @@ public class EmployeeRepository(Database database):IEmployeeRepository
         var re = await database1.SaveChangesAsync();
         return re>0;
     }
-
 }

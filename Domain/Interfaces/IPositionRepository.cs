@@ -9,5 +9,5 @@ public interface IPositionRepository
     Task<bool> UpdatePosition(int id,Position position);
     Task<bool> DeletePosition(int id);
     Task<Position> GetPosition(int id);
-    Task<List<Position>> GetPositions(PositionFilter filter);
+    Task<(List<Position> positions, int TotalCount)> GetPositions(PositionFilter filter);
 }

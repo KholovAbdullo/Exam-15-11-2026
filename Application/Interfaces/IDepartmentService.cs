@@ -11,5 +11,5 @@ public interface IDepartmentService
     Task<ApiResponse<bool>> UpdateDepartment(int id,UpdateDepartmentDto department);
     Task<ApiResponse<bool>> DeleteDepartment(int id);
     Task<ApiResponse<DepartmentDto>> GetDepartment(int id);
-    Task<ApiResponse<List<DepartmentDto>>> GetDepartments(DepartmentFilter filter);
+    Task<PagedResponse<List<DepartmentDto>>> GetDepartments(DepartmentFilter? filter);
 }
