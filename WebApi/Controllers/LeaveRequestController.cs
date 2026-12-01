@@ -3,10 +3,11 @@ using Application.Interfaces;
 using Application.Responses;
 using Domain.Filters;
 using Domain.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Controllers;
-
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class LeaveRequestController(ILeaveRequestService leaveRequestService, ILogger<LeaveRequestController> logger) : ControllerBase

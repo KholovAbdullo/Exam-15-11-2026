@@ -13,7 +13,7 @@ public class LeaveRequestConfiguration : IEntityTypeConfiguration<LeaveRequest>
         builder.HasKey(x=>x.id);
         builder.Property(x=>x.id).ValueGeneratedOnAdd();
         builder.Property(x=>x.LeaveType).IsRequired();
-        builder.Property(x=>x.Status).IsRequired().HasDefaultValue(LeaveStatus.Pending);
+        builder.Property(x => x.Status).HasConversion<string>();
         builder.Property(x=>x.Reason).HasMaxLength(500).IsRequired(false);
     }
 }
