@@ -3,11 +3,14 @@ using Application.Interfaces;
 using Application.Service;
 using Domain.Interfaces;
 using Infrastructure.Data;
+using Infrastructure.Models;
 using Infrastructure.Repository;
 using Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
@@ -31,6 +34,8 @@ builder.Services.AddSwaggerGen(c =>
 
     c.OperationFilter<AuthorizeOperationFilter>();
 });
+
+
 
 builder.Services.AddScoped<IDepartmentRepository,DepartmentRepository>();
 builder.Services.AddScoped<IDepartmentService,DepartmentService>();
@@ -64,7 +69,11 @@ builder.Services
         };
     });
 
+        builder.Services.AddIdentity<Users, IdentityRole>()
+                    .AddEntityFrameworkStores<Database>()
+                    .AddDefaultTokenProviders();
 builder.Services.AddDbContext<Database>(options =>options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+                    
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())

@@ -308,7 +308,6 @@ C:\Users\user\Desktop\Net1moh\Ado.Net\haftai4\EMS\WebApi\bin\Debug\net10.0\WebAp
 C:\Users\user\Desktop\Net1moh\Ado.Net\haftai4\EMS\WebApi\bin\Debug\net10.0\Dapper.dll
 C:\Users\user\Desktop\Net1moh\Ado.Net\haftai4\EMS\WebApi\bin\Debug\net10.0\Humanizer.dll
 C:\Users\user\Desktop\Net1moh\Ado.Net\haftai4\EMS\WebApi\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
-C:\Users\user\Desktop\Net1moh\Ado.Net\haftai4\EMS\WebApi\bin\Debug\net10.0\Microsoft.AspNetCore.OpenApi.dll
 C:\Users\user\Desktop\Net1moh\Ado.Net\haftai4\EMS\WebApi\bin\Debug\net10.0\Microsoft.Build.dll
 C:\Users\user\Desktop\Net1moh\Ado.Net\haftai4\EMS\WebApi\bin\Debug\net10.0\Microsoft.Build.Framework.dll
 C:\Users\user\Desktop\Net1moh\Ado.Net\haftai4\EMS\WebApi\bin\Debug\net10.0\Microsoft.Build.Tasks.Core.dll
@@ -458,3 +457,5 @@ C:\Users\user\Desktop\Net1moh\Ado.Net\haftai4\EMS\WebApi\obj\Debug\net10.0\refin
 C:\Users\user\Desktop\Net1moh\Ado.Net\haftai4\EMS\WebApi\obj\Debug\net10.0\WebApi.pdb
 C:\Users\user\Desktop\Net1moh\Ado.Net\haftai4\EMS\WebApi\obj\Debug\net10.0\WebApi.genruntimeconfig.cache
 C:\Users\user\Desktop\Net1moh\Ado.Net\haftai4\EMS\WebApi\obj\Debug\net10.0\ref\WebApi.dll
+C:\Users\user\Desktop\Net1moh\Ado.Net\haftai4\EMS\WebApi\bin\Debug\net10.0\Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
+C:\Users\user\Desktop\Net1moh\Ado.Net\haftai4\EMS\WebApi\bin\Debug\net10.0\Microsoft.AspNetCore.OpenApi.dll

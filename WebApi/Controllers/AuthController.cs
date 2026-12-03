@@ -2,6 +2,7 @@
 using Application.DTOs.Tokens;
 using Domain.Models;
 using Infrastructure.Data;
+using Infrastructure.Models;
 using Infrastructure.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -12,34 +13,25 @@ namespace WebAPI.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-public class AuthController(Database database, TokenService tokenService) : ControllerBase
+public class AuthController(UserManager<Users> user, SignInManager<Users> manager,TokenService tokenService) : ControllerBase
 {
-    private Database _db = database;
+    private UserManager<Users> user1 = user;
+    private SignInManager<Users> user2 = manager;
+    private TokenService service = tokenService;
 
-    private TokenService token = tokenService;
-
-    private PasswordHasher<AppUsers> _hasher = new();
-
-   [HttpPost("register")]
+    [HttpPost("register")]
     public async Task<IActionResult> Register(AuthRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Username) ||
             string.IsNullOrWhiteSpace(request.Password))
             return BadRequest(new { message = "Username и Password обязательны" });
 
-        var exists = await _db.AppUsers.AnyAsync(u => u.Username == request.Username);
-        if (exists)
-            return Conflict(new { message = "Такой пользователь уже существует" });
-
-        var user = new AppUsers { Username = request.Username };
-        user.PasswordHash = _hasher.HashPassword(user, request.Password);
-
-        _db.AppUsers.Add(user);
-        await _db.SaveChangesAsync();
-
-        return Ok(new { message = "Регистрация прошла успешно" });
+            var User = new Users {UserName = request.Username};
+            var res = await user1.CreateAsync(User, request.Password);
+        return res.Succeeded
+               ? Ok("Ok")
+               : BadRequest(res.Errors);
     }
-
     [HttpPost("login")]
     public async Task<IActionResult> Login(AuthRequest request)
     {
@@ -47,22 +39,28 @@ public class AuthController(Database database, TokenService tokenService) : Cont
             string.IsNullOrWhiteSpace(request.Password))
             return BadRequest(new { message = "Username и Password обязательны" });
 
-        var user = await _db.AppUsers.FirstOrDefaultAsync(u => u.Username == request.Username);
-        if (user is null)
-            return Unauthorized(new { message = "Неверное имя пользователя или пароль" });
+        var res = await user2.PasswordSignInAsync(request.Username,request.Password,isPersistent: false, lockoutOnFailure: false);
+        if (!res.Succeeded)
+        {
+            return Unauthorized();
+        }
 
-        var result = _hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
-        if (result == PasswordVerificationResult.Failed)
-            return Unauthorized(new { message = "Неверное имя пользователя или пароль" });
+        var appUser = await user1.FindByNameAsync(request.Username);
 
-        var token = tokenService.CreateToken(user);
-        return Ok(new AuthResponse(){Token=token});
+        if (appUser == null)
+        {
+            return Unauthorized();
+        }
+
+        var token = service.CreateToken(appUser);
+
+        return Ok(new AuthResponse{Token = token});
     }
-
     [Authorize]
     [HttpPost("logout")]
-    public IActionResult Logout()
+    public async Task<IActionResult> Logout()
     {
+        await user2.SignOutAsync();
         return Ok(new { message = "Вы вышли из системы. Удалите токен на клиенте." });
     }
 }

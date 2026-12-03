@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Domain.Models;
+using Infrastructure.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 
@@ -10,12 +11,12 @@ namespace Infrastructure.Services;
 public class TokenService(IConfiguration configuration)
 {
     private IConfiguration configuration1 = configuration;
-    public string CreateToken(AppUsers appUser)
+    public string CreateToken(Users appUser)
     {
         var claims = new[]
         {
             new Claim(ClaimTypes.NameIdentifier, appUser.Id.ToString()),
-            new Claim(ClaimTypes.Name, appUser.Username)
+            new Claim(ClaimTypes.Name, appUser.FullName)
         };
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration1["Jwt:Key"]!));
         var res = new SigningCredentials(key,SecurityAlgorithms.HmacSha256);
