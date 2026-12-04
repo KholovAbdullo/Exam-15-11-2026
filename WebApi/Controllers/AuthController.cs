@@ -22,10 +22,6 @@ public class AuthController(UserManager<Users> user, SignInManager<Users> manage
     [HttpPost("register")]
     public async Task<IActionResult> Register(AuthRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.Username) ||
-            string.IsNullOrWhiteSpace(request.Password))
-            return BadRequest(new { message = "Username и Password обязательны" });
-
             var User = new Users {UserName = request.Username};
             var res = await user1.CreateAsync(User, request.Password);
         return res.Succeeded
@@ -35,10 +31,6 @@ public class AuthController(UserManager<Users> user, SignInManager<Users> manage
     [HttpPost("login")]
     public async Task<IActionResult> Login(AuthRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.Username) ||
-            string.IsNullOrWhiteSpace(request.Password))
-            return BadRequest(new { message = "Username и Password обязательны" });
-
         var res = await user2.PasswordSignInAsync(request.Username,request.Password,isPersistent: false, lockoutOnFailure: false);
         if (!res.Succeeded)
         {

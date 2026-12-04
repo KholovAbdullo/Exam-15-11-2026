@@ -20,7 +20,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddControllers();
-// builder.Services.AddSwaggerGen();
 
 builder.Services.AddSwaggerGen(c =>
 {
@@ -72,6 +71,7 @@ builder.Services
         builder.Services.AddIdentity<Users, IdentityRole>()
                     .AddEntityFrameworkStores<Database>()
                     .AddDefaultTokenProviders();
+                    
 builder.Services.AddDbContext<Database>(options =>options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
                     
 var app = builder.Build();
